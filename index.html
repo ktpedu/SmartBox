@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Herbal-Guard Smart Box Simulator — บอร์ด IPST-WiFi (วิทย์พลังสิบ ม.ต้น)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --card-soft: #f8fafc;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-fg: #ffffff;
+      --accent: #0d9488;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --error: #b91c1c;
+      --error-bg: #fee2e2;
+      --code-bg: #0f172a;
+      --code-fg: #e2e8f0;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #090e1a;
+      --card: #111827;
+      --card-soft: #1e293b;
+      --border: #334155;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-fg: #ffffff;
+      --accent: #2dd4bf;
+      --success: #4ade80;
+      --success-bg: rgba(34, 197, 94, 0.16);
+      --warning: #fbbf24;
+      --warning-bg: rgba(245, 158, 11, 0.16);
+      --error: #f87171;
+      --error-bg: rgba(239, 68, 68, 0.16);
+      --code-bg: #020617;
+      --code-fg: #e2e8f0;
+      --shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Segoe UI", "Tahoma", "Leelawadee UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 18px 28px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #0f766e 100%);
+      color: #ffffff;
+      box-shadow: var(--shadow);
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .header p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: #dbeafe;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .theme-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover { background: rgba(255, 255, 255, 0.28); }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button.btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--fg);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button.btn:hover:not(:disabled) { border-color: var(--primary); }
+
+    button.btn.active,
+    button.btn.primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+    button.btn.primary:hover:not(:disabled) { background: var(--primary-hover); }
+    button.btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .control-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--fg);
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 880px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .canvas-card {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #sim-canvas {
+      display: block;
+      width: 100%;
+      height: 415px;
+    }
+
+    .overlay-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .recharge-toast {
+      display: none;
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid var(--warning);
+    }
+    .recharge-toast.show { display: block; }
+
+    /* Telemetry Column */
+    .telemetry-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .metric-card {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .metric-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .metric-val {
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .metric-val.sm { font-size: 16.5px; }
+
+    .pill {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    /* Live MCU Logic Console */
+    .mcu-console {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .mcu-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #93c5fd;
+      font-weight: 700;
+      margin-bottom: 5px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .mcu-line {
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin: 2px 0;
+      opacity: 0.5;
+      transition: all 0.15s ease;
+    }
+    .mcu-line.active-red   { opacity: 1; background: rgba(239, 68, 68, 0.25); color: #fecaca; font-weight: 700; }
+    .mcu-line.active-amber { opacity: 1; background: rgba(245, 158, 11, 0.25); color: #fde68a; font-weight: 700; }
+    .mcu-line.active-green { opacity: 1; background: rgba(34, 197, 94, 0.25); color: #bbf7d0; font-weight: 700; }
+
+    .chart-card { padding: 10px 12px; }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    #chart-canvas {
+      display: block;
+      width: 100%;
+      height: 104px;
+    }
+
+    .explainer-card {
+      padding: 10px 13px;
+      border-left: 4px solid var(--primary);
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      line-height: 1.48;
+    }
+
+    /* Timeline & Threshold Bar */
+    .timeline-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .time-readout {
+      min-width: 92px;
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .threshold-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    /* 4-Pillar STEM Cards */
+    .mech-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .mech-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 540px) {
+      .mech-grid { grid-template-columns: 1fr; }
+    }
+
+    .mech-card { padding: 11px 13px; }
+    .mech-card h3 { margin: 0 0 4px; font-size: 13.5px; color: var(--primary); }
+    .mech-card p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+    button.btn.sw1-on {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #b91c1c;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25);
+    }
+
+    .buzzer-toast {
+      display: none;
+      position: absolute;
+      bottom: 44px;
+      right: 12px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .buzzer-toast.show { display: block; }
+
+    /* Prototype Gallery & Lightbox */
+    .gallery-section { margin-top: 14px; padding: 14px 16px; }
+    .gallery-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .gallery-header h2 { margin: 0; font-size: 15px; color: var(--primary); }
+    .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 760px) { .gallery-grid { grid-template-columns: 1fr; } }
+    .gallery-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--card-soft);
+      cursor: zoom-in;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .gallery-item:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .gallery-item img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+    .gallery-cap { padding: 7px 10px; font-size: 12.5px; font-weight: 600; color: var(--fg); text-align: center; }
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(2, 6, 23, 0.88);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 92vw; max-height: 82vh; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.55); }
+    .lightbox-cap { margin-top: 10px; color: #f8fafc; font-size: 14px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div>
+        <h1>Herbal-Guard Smart Box Simulator (รุ่น B: บอร์ด IPST-WiFi + เซ็นเซอร์ DHT11 + พัดลม 5V)</h1>
+        <p>แบบจำลองระบบควบคุมความชื้น 2 ระยะอัตโนมัติ (Closed-Loop Control) ด้วยบอร์ด IPST-WiFi สสวท. • วิทย์พลังสิบ ม.ต้น ภาคตะวันออก</p>
+      </div>
+      <div class="header-actions">
+        <span class="badge-chip">🤖 บอร์ด IPST-WiFi 5V ออฟไลน์</span>
+        <button id="btn-theme" class="theme-btn">🌙 โหมดมืด</button>
+      </div>
+    </div>
+
+    <!-- Top Toolbar -->
+    <div class="toolbar">
+      <div class="btn-group" role="tablist">
+        <button id="btn-smart" class="btn active">🤖 Smart Box V.2 (อัตโนมัติ)</button>
+        <button id="btn-v1" class="btn">ต้นแบบเดิม V.1</button>
+        <button id="btn-open" class="btn">ผึ่งลมปกติ (ชุดควบคุม)</button>
+      </div>
+
+      <div class="btn-group">
+        <label class="control-label">
+          สูตรซอง:
+          <select id="formula-select">
+            <option value="blend11">ถ่านชีวภาพ : เกลือ (1:1) ★</option>
+            <option value="silica">ซิลิกาเจลสีส้ม Food-grade</option>
+            <option value="salt">เกลือสมุทร 100%</option>
+            <option value="charcoal">ถ่านชีวภาพ 100%</option>
+          </select>
+        </label>
+        <button id="btn-play" class="btn primary">⏸ หยุด</button>
+        <button id="btn-speed" class="btn">⏩ 1x</button>
+        <button id="btn-reset" class="btn">↺ เริ่มใหม่</button>
+        <button id="btn-sw1" class="btn" title="จำลองการกดปุ่ม SW1 (IO0) บนบอร์ด IPST-WiFi เพื่อทดสอบพัดลมทันที">🔘 ทดสอบ SW1 (IO0)</button>
+        <button id="btn-sound" class="btn" title="เปิด/ปิดเสียงบี๊บจำลองของ Buzzer IO25">🔔 เสียง BZR: เปิด</button>
+        <button id="btn-recharge" class="btn">☀️ ตากแดดรีชาร์จ</button>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Simulator -->
+    <div class="main-grid">
+      <!-- Left: Smart Box Cutaway Canvas -->
+      <div class="card canvas-card">
+        <canvas id="sim-canvas"></canvas>
+        <div id="phase-badge" class="overlay-badge">ระยะที่ 1: พัดลม 5V ดูดไอน้ำอัตโนมัติ</div>
+        <div id="recharge-toast" class="recharge-toast">☀️ รีชาร์จซองชีวภาพแล้ว!</div>
+        <div id="buzzer-toast" class="buzzer-toast">🔔 Buzzer (IO25): ปี๊บ! เข้าโซนปลอดภัย ≤60% RH</div>
+      </div>
+
+      <!-- Right: Live Telemetry + MCU Logic + Chart -->
+      <div class="telemetry-col">
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-top">
+              <span>DHT11 ความชื้น</span>
+              <span id="rh-status" class="pill">ทำงาน</span>
+            </div>
+            <div class="metric-val" id="val-rh">79.0% RH</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-top">
+              <span>DHT11 อุณหภูมิ</span>
+              <span id="bottle-temp">ขวด -14°C</span>
+            </div>
+            <div class="metric-val" id="val-temp">58.0°C</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-top">
+              <span>ความชื้นลูกประคบ</span>
+              <span id="val-power" style="font-family:monospace;">0.0 mAh</span>
+            </div>
+            <div class="metric-val" id="val-mc">42.0% MC</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-top">
+              <span>เชื้อรา / กลิ่น</span>
+              <span id="val-aroma" style="font-weight:700;">กลิ่น 98%</span>
+            </div>
+            <div class="metric-val sm" id="val-mold">ปลอดเชื้อรา ✓</div>
+          </div>
+        </div>
+
+        <!-- Live IPST-WiFi MicroPython Closed-Loop Logic Panel -->
+        <div class="mcu-console">
+          <div class="mcu-head">
+            <span>main.py • IPST-WiFi (DHT11:IO5 | FAN:IO23 | SRV:IO19 | BZR:IO25)</span>
+            <span id="mcu-state-chip">FAN: ON • SERVO: 90°</span>
+          </div>
+          <div id="rule-1" class="mcu-line">if manual_test or rh &gt; <span class="th-val">70</span> or temp &gt; 38: set_fan(True); servo(90) # 🔴</div>
+          <div id="rule-2" class="mcu-line">elif rh &gt; 60: set_fan(False); servo(0) # 🟡 Cold Trap</div>
+          <div id="rule-3" class="mcu-line">else: set_fan(False); beep(2200) # 🟢 SAFE + 🔔IO25</div>
+        </div>
+
+        <!-- Live RH Chart -->
+        <div class="card chart-card">
+          <div class="chart-header">
+            <span>กราฟ %RH (เส้นประน้ำเงิน = เกณฑ์พัดลม | เส้นเขียว = 60% กันรา)</span>
+            <span id="val-drip">ถาดน้ำ: 0.0 มล.</span>
+          </div>
+          <canvas id="chart-canvas"></canvas>
+        </div>
+
+        <!-- Live Science Note -->
+        <div id="science-note" class="explainer-card">
+          เซ็นเซอร์ DHT11 ตรวจพบความชื้นและอุณหภูมิสูงหลังนึ่ง บอร์ดจึงสั่งเปิดบานเกล็ดเซอร์โวและหมุนพัดลม 5V ดูดไอน้ำร้อนออกทันที (เร็วกว่าแบบไร้พัดลมกว่า 2 เท่า)
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Timeline + Smart Threshold Controls -->
+    <div class="card timeline-bar">
+      <div class="slider-wrap">
+        <span class="control-label">⏱ ไทม์ไลน์:</span>
+        <input id="time-slider" type="range" min="0" max="1000" value="0" />
+        <span id="time-readout" class="time-readout">0 นาที</span>
+      </div>
+
+      <div class="btn-group">
+        <div id="threshold-box" class="threshold-wrap">
+          <span style="color:var(--muted); font-weight:600;">เกณฑ์ตัดพัดลม:</span>
+          <input id="threshold-slider" type="range" min="62" max="85" value="70" style="width:88px;" />
+          <strong id="threshold-readout" style="color:var(--primary); font-family:monospace;">70%</strong>
+        </div>
+
+        <label id="mcu-override-wrap" class="control-label">
+          โหมดบอร์ด:
+          <select id="mcu-mode">
+            <option value="auto">🤖 อัตโนมัติ (Closed-Loop)</option>
+            <option value="force_on">🌀 เปิดพัดลมค้าง</option>
+            <option value="off">⛔ ปิดระบบ MCU (ลองผิด)</option>
+          </select>
+        </label>
+
+        <span id="reuse-badge" class="control-label" style="font-weight:700; color:var(--accent);">♻️ ใช้ซ้ำ: รอบที่ 1</span>
+      </div>
+    </div>
+
+    <!-- 4-Pillar STEM Summary -->
+    <div class="mech-grid">
+      <div class="card mech-card">
+        <h3>S — วิทยาศาสตร์</h3>
+        <p>การพาความร้อนบังคับ (Forced Convection) + การควบแน่น Cold Trap + ยับยั้งสปอร์ราเมื่อความชื้นต่ำกว่า 60% RH</p>
+      </div>
+      <div class="card mech-card">
+        <h3>T — เทคโนโลยี (IPST-WiFi)</h3>
+        <p>บอร์ด IPST-WiFi (จอ OLED + Buzzer IO25 + SW1 IO0 ในตัว) ต่อ DHT11 (IO5), พัดลม 5V (IO23) และเซอร์โว (IO19)</p>
+      </div>
+      <div class="card mech-card">
+        <h3>E — วิศวกรรมศาสตร์</h3>
+        <p>พัฒนาต่อยอด V.1 → V.2 ด้วยตะแกรง 360° ถาดดักน้ำแยกส่วน และวงจรประหยัดพลังงาน 5V DC ปลอดภัยไร้ไฟบ้าน</p>
+      </div>
+      <div class="card mech-card">
+        <h3>M — คณิตศาสตร์ &amp; BCG</h3>
+        <p>หาอัตราส่วนซองถ่านชีวภาพ:เกลือสมุทร, คำนวณ %MC (มผช. ≤14%) และพลังงาน mAh พร้อมตากแดดรีชาร์จซ้ำได้</p>
+      </div>
+    </div>
+
+    <!-- Prototype Visual Gallery -->
+    <div class="card gallery-section">
+      <div class="gallery-header">
+        <h2>🖼️ ภาพต้นแบบ 3 มิติ แบบแปลนโครงสร้าง และผังวงจรบอร์ด IPST-WiFi (คลิกขยายเต็มจอโชว์กรรมการ)</h2>
+        <span style="font-size:12px; color:var(--muted);">3 มุมมองความละเอียดสูง</span>
+      </div>
+      <div class="gallery-grid">
+        <div class="gallery-item" data-src="images/01_prototype_3d_hero.jpg" data-cap="ภาพต้นแบบ 3 มิติเสมือนจริง — Herbal-Guard Smart Box (รุ่น B: บอร์ด IPST-WiFi)">
+          <img src="images/01_prototype_3d_hero.jpg" alt="ภาพต้นแบบ 3 มิติ Smart Box" />
+          <div class="gallery-cap">1. ภาพต้นแบบ 3 มิติเสมือนจริง</div>
+        </div>
+        <div class="gallery-item" data-src="images/02_exploded_assembly.jpg" data-cap="ภาพแยกชิ้นส่วนโครงสร้างแบบวิศวกรรม (Exploded View) ครบทั้ง 9 ส่วน">
+          <img src="images/02_exploded_assembly.jpg" alt="ภาพแยกชิ้นส่วน Exploded View" />
+          <div class="gallery-cap">2. ภาพแยกชิ้นส่วน Exploded View</div>
+        </div>
+        <div class="gallery-item" data-src="images/03_ipst_wifi_wiring_kit.jpg" data-cap="ผังชุดวงจรบอร์ด IPST-WiFi (IO5: DHT11, IO19: Servo, IO23: รีเลย์พัดลม 5V, IO25: Buzzer)">
+          <img src="images/03_ipst_wifi_wiring_kit.jpg" alt="ผังชุดวงจรบอร์ด IPST-WiFi" />
+          <div class="gallery-cap">3. ผังชุดวงจรบอร์ด IPST-WiFi 5V</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Lightbox -->
+  <div id="lightbox" class="lightbox" title="คลิกเพื่อปิด">
+    <img id="lightbox-img" src="" alt="" />
+    <div id="lightbox-cap" class="lightbox-cap"></div>
+  </div>
+
+  <script>
+    const state = {
+      mode: 'smart',      // 'smart' | 'v1' | 'open'
+      formula: 'blend11',
+      mcuMode: 'auto',    // 'auto' | 'force_on' | 'off'
+      thresholdRH: 70,    // 62..85%
+      playing: true,
+      speed: 1,
+      s: 0,
+      reuseCount: 1,
+      rechargeBoost: 0,
+      rechargeFlash: 0,
+      sw1Pressed: false,
+      soundEnabled: true,
+      safeBeeped: false,
+      buzzerFlash: 0,
+      animTick: 0,
+      fanAngle: 0
+    };
+
+    let audioCtx = null;
+    function playBuzzerBeep(freq = 2200, duration = 0.16) {
+      if (!state.soundEnabled) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    const FORMULAS = {
+      blend11:  { name: 'ถ่านชีวภาพ:เกลือ (1:1)', cap: 1.00, targetRH: 46, aromaBonus: 4 },
+      silica:   { name: 'ซิลิกาเจลสีส้ม',         cap: 1.08, targetRH: 43, aromaBonus: 2 },
+      salt:     { name: 'เกลือสมุทร 100%',        cap: 0.78, targetRH: 57, aromaBonus: -4 },
+      charcoal: { name: 'ถ่านชีวภาพ 100%',        cap: 0.68, targetRH: 63, aromaBonus: 5 }
+    };
+
+    function sliderToMinutes(s) {
+      if (s <= 250) return (s / 250) * 60;
+      if (s <= 550) return 60 + ((s - 250) / 300) * (1440 - 60);
+      return 1440 + ((s - 550) / 450) * (20160 - 1440);
+    }
+
+    function formatTime(tMin) {
+      if (tMin < 60) return `${Math.round(tMin)} นาที`;
+      if (tMin < 1440) {
+        const h = Math.floor(tMin / 60);
+        const m = Math.round(tMin % 60);
+        return m > 0 && h < 6 ? `${h} ชม. ${m} น.` : `${(tMin / 60).toFixed(1)} ชม.`;
+      }
+      return `วันที่ ${(tMin / 1440).toFixed(1)}`;
+    }
+
+    function computeMetrics(s) {
+      const tMin = sliderToMinutes(s);
+      const tHr = tMin / 60;
+      const tDay = tMin / 1440;
+      const f = FORMULAS[state.formula];
+      const th = state.thresholdRH;
+
+      let fanOn = false, servoOpen = false, led = 'green';
+      let rh, temp, bottleTemp, mc, dripMl, saturation, moldLevel, aroma, powerMah, phaseText, note, activeRule = 3;
+
+      if (state.mode === 'smart') {
+        // Cutoff time depends on threshold: lower threshold -> fan runs slightly longer (14..32 min)
+        const ventCutoffMin = Math.max(12, Math.min(34, 20 + (70 - th) * 1.1));
+
+        if (state.mcuMode === 'off') {
+          // MCU disabled: lid closed immediately while hot -> severe humidity spike
+          fanOn = false;
+          servoOpen = false;
+          led = 'red';
+          activeRule = 1;
+          bottleTemp = -14 + 40 * (1 - Math.exp(-tHr / 3.8));
+          temp = 36 * Math.exp(-tHr / 2.2) + 27.5 * (1 - Math.exp(-tHr / 2.2));
+          rh = Math.min(97, (f.targetRH + 18) + 25 * Math.exp(-tHr / 4.2) + 12 * Math.exp(-tHr / 1.2));
+          dripMl = Math.min(8.4, 8.4 * (1 - Math.exp(-tHr / 2.8)));
+          mc = 22 + 20 * Math.exp(-tHr / 16);
+          saturation = Math.max(5, Math.min(100, 38 + tDay * 14 / f.cap) - state.rechargeBoost);
+          moldLevel = tDay > 6.2 ? Math.min(1, (tDay - 6.2) / 4.2) : 0;
+          aroma = Math.max(30, 96 - tDay * 1.3);
+          powerMah = 0;
+          phaseText = '⛔ ปิดระบบ MCU (ไม่ระบายไอน้ำ)';
+          note = 'เมื่อปิดระบบควบคุมอัตโนมัติ พัดลมไม่หมุนและบานเกล็ดไม่เปิด ไอน้ำร้อนขังตัวในกล่องจน %RH พุ่งเกิน 90% เกิดฝ้าเกาะผนังและเสี่ยงเชื้อรา!';
+        } else if (state.mcuMode === 'force_on') {
+          // Fan forced ON forever: ambient humid air ~72% constantly enters + drains battery + loses aroma!
+          fanOn = true;
+          servoOpen = true;
+          led = 'red';
+          activeRule = 1;
+          bottleTemp = 28;
+          temp = 29 + 33 * Math.exp(-tHr / 0.35);
+          rh = 71 + 14 * Math.exp(-tHr / 0.4);
+          dripMl = 0;
+          mc = 23.5 + 18.5 * Math.exp(-tHr / 12);
+          saturation = Math.max(5, Math.min(100, 20 + tDay * 18 / f.cap) - state.rechargeBoost);
+          moldLevel = tDay > 5.4 ? Math.min(1, (tDay - 5.4) / 4.0) : 0;
+          aroma = Math.max(18, 98 - tDay * 6.8);
+          powerMah = Math.round(tHr * 210); // 210 mA continuously!
+          phaseText = '🌀 เปิดพัดลมค้าง (เปลืองแบต + กลิ่นหาย)';
+          note = 'หากเปิดพัดลมทิ้งไว้ตลอดโดยไม่ตั้งเกณฑ์ตัด อากาศชื้นจากภายนอก (~71% RH) จะถูกดูดเข้ากล่อง แบตเตอรี่หมดไว และกลิ่นสมุนไพรระเหยออกมาก!';
+        } else {
+          // Optimal Closed-Loop Auto MCU!
+          const inStage1 = tMin < ventCutoffMin;
+          if (inStage1) {
+            fanOn = true;
+            servoOpen = true;
+            led = 'red';
+            activeRule = 1;
+            const prog = tMin / ventCutoffMin;
+            temp = 62 - 26 * prog;
+            rh = 85 - (85 - th) * Math.pow(prog, 0.85);
+            bottleTemp = -14;
+            dripMl = 0;
+          } else {
+            fanOn = false;
+            servoOpen = false;
+            const afterHr = (tMin - ventCutoffMin) / 60;
+            bottleTemp = -14 + 40 * (1 - Math.exp(-afterHr / 3.8));
+            const baseCool = 36 * Math.exp(-afterHr / 1.8) + 27 * (1 - Math.exp(-afterHr / 1.8));
+            const chillDip = 9.5 * Math.exp(-Math.pow((afterHr - 1.1) / 2.7, 2));
+            temp = Math.max(17.2, baseCool - chillDip);
+
+            const initialDrop = (th - f.targetRH) * (1 - Math.exp(-afterHr / 2.6));
+            const longDrift = (tDay / 14) * (1 - f.cap) * 7.5;
+            rh = Math.max(40, th - initialDrop + longDrift);
+            dripMl = Math.min(5.2, 5.2 * (1 - Math.exp(-afterHr / 3.2)));
+
+            if (rh > 60) {
+              led = 'amber';
+              activeRule = 2;
+            } else {
+              led = 'green';
+              activeRule = 3;
+            }
+          }
+
+          const eqMC = 12.6 + (f.targetRH - 46) * 0.24 + (th > 78 ? 2.5 : 0);
+          mc = eqMC + (42 - eqMC) * Math.exp(-tHr / 13.5);
+
+          const rawSat = Math.min(92, (14 + tDay * 4.8) / f.cap);
+          saturation = Math.max(5, rawSat - state.rechargeBoost);
+
+          const moldOnsetDay = f.targetRH <= 55 ? 20 : f.targetRH <= 60 ? 13.5 : 10.8;
+          moldLevel = tDay > moldOnsetDay ? Math.min(1, (tDay - moldOnsetDay) / 4.5) : 0;
+
+          // Slight extra aroma loss if threshold set super low (fan runs longer)
+          const fanAromaPenalty = Math.max(0, (70 - th) * 0.35);
+          aroma = Math.max(30, Math.min(98, 98 - fanAromaPenalty - tDay * 0.78 + (tDay > 0.2 ? f.aromaBonus * 0.3 : 0)));
+
+          // Low power consumption: 220 mA while fan ON, 12 mA sleep/sensing
+          const fanHr = Math.min(tMin, ventCutoffMin) / 60;
+          const sleepHr = Math.max(0, tHr - fanHr);
+          powerMah = fanHr * 220 + sleepHr * 10;
+
+          if (activeRule === 1) {
+            phaseText = `🔴 ระยะที่ 1 (0–${Math.round(ventCutoffMin)} น.): พัดลม 5V ไล่ไอน้ำอัตโนมัติ`;
+            note = `เซ็นเซอร์ DHT11 วัดค่าได้เกินเกณฑ์ ${th}% RH บอร์ดสั่งเปิดบานเกล็ดเซอร์โว 90° และหมุนพัดลม 5V ดูดไอน้ำร้อนออกทันที เร็วกว่าแบบไร้พัดลมกว่า 2 เท่า!`;
+          } else if (activeRule === 2) {
+            phaseText = '🟡 ระยะที่ 2ก: พัดลมหยุด • ควบแน่น Cold Trap';
+            note = `ความชื้นลดลงถึงเกณฑ์ ${th}% RH แล้ว! บอร์ดสั่งปิดพัดลมและปิดบานเกล็ดสนิท ขวดน้ำเกลือ −14°C รับช่วงควบแน่นไอน้ำลงถาดรองแยกส่วน`;
+          } else {
+            phaseText = '🟢 ระยะที่ 2ข: โหมดประหยัดไฟ • ปลอดภัย ≤60% RH';
+            note = `ความชื้นลดลงต่ำกว่า 60% RH (ยับยั้งเชื้อรา) บอร์ด IPST-WiFi สั่งไฟเขียวติด + เสียง Buzzer (IO25) เตือน 1 ครั้ง ซอง${f.name} คุมความแห้งต่อเนื่อง 14 วัน`;
+          }
+        }
+
+        // Manual SW1 (GPIO 0) Override matching main.py!
+        if (state.sw1Pressed) {
+          fanOn = true;
+          servoOpen = true;
+          led = 'red';
+          activeRule = 1;
+          phaseText = '🔘 กดปุ่ม SW1 (IO0): ทดสอบพัดลม 5V + บานเกล็ด 90°';
+          note = 'จำลองการกดปุ่ม SW1 (GPIO 0) บนบอร์ด IPST-WiFi ตามโค้ด main.py (manual_test = True) เพื่อสาธิตพัดลม 5V และบานเกล็ดเซอร์โว 90° ให้กรรมการดูสด!';
+        }
+      } else if (state.mode === 'v1') {
+        fanOn = false; servoOpen = false; led = 'red'; activeRule = 1;
+        bottleTemp = 10 + 18 * (1 - Math.exp(-tHr / 2.2));
+        temp = 60 * Math.exp(-tHr / 2.8) + 29 * (1 - Math.exp(-tHr / 2.8));
+        rh = Math.min(96, 82 + 13 * Math.exp(-tHr / 6) + (tDay > 0.3 ? 4 : 0));
+        dripMl = 0;
+        mc = 31 + 11 * Math.exp(-tHr / 20);
+        saturation = Math.min(100, 30 + tHr * 8.5);
+        moldLevel = tDay > 3.2 ? Math.min(1, (tDay - 3.2) / 3.0) : 0;
+        aroma = Math.max(30, 96 - tDay * 4.5);
+        powerMah = 0;
+        phaseText = 'ต้นแบบเดิม V.1 (ไม่มีเซ็นเซอร์และพัดลม)';
+        note = tDay < 3.2
+          ? 'จุดอ่อน V.1: ไม่มีระบบไล่ไอน้ำ ขวดเปิดฝาทำให้น้ำระเหยและหยดใส่ซองดูดความชื้นจนเปียก ส่วนก้นลูกประคบวางบนจานทึบจึงอับชื้น (>85% RH)'
+          : 'ผลลัพธ์ V.1: ความชื้นสะสมสูงเกินเกณฑ์ 60% RH ทำให้เชื้อราขึ้นที่ก้นลูกประคบตั้งแต่วันที่ 3–4!';
+      } else {
+        fanOn = false; servoOpen = true; led = 'amber'; activeRule = 2;
+        bottleTemp = 30;
+        temp = 30 + 30 * Math.exp(-tHr / 0.7);
+        rh = 72 + 4 * Math.sin(tHr / 4);
+        dripMl = 0;
+        mc = 24.5 + 17.5 * Math.exp(-tHr / 14);
+        saturation = 0;
+        moldLevel = tDay > 4.2 ? Math.min(1, (tDay - 4.2) / 3.5) : 0;
+        aroma = Math.max(20, 98 - tDay * 8.5);
+        powerMah = 0;
+        phaseText = 'ชุดควบคุม: วางผึ่งลมปกติ (ไม่มีกล่อง)';
+        note = tDay < 4.2
+          ? 'วางผึ่งลมในอากาศชื้นภาคตะวันออก (~72% RH) ทำให้แห้งช้า ฝุ่นละอองเกาะง่าย และน้ำมันหอมระเหยระเหยหายรวดเร็ว'
+          : 'ผลลัพธ์ผึ่งลมปกติ: กลิ่นหอมสมุนไพรจางลงมาก และเชื้อราเริ่มขึ้นในวันที่ 4–5 ตามข้อมูลวิทยานิพนธ์อ้างอิง';
+      }
+
+      return { tMin, tHr, tDay, fanOn, servoOpen, led, activeRule, rh, temp, bottleTemp, mc, dripMl, saturation, moldLevel, aroma, powerMah, phaseText, note };
+    }
+
+    const particles = [];
+    for (let i = 0; i < 40; i++) {
+      particles.push({
+        type: i < 22 ? 'vapor' : i < 31 ? 'drop' : 'aroma',
+        x: Math.random(),
+        y: Math.random(),
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    function getThemeColors() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      return {
+        isLight: !isDark,
+        fg: isDark ? '#f1f5f9' : '#0f172a',
+        muted: isDark ? '#94a3b8' : '#475569',
+        border: isDark ? '#334155' : '#cbd5e1',
+        card: isDark ? '#111827' : '#ffffff',
+        primary: isDark ? '#3b82f6' : '#1d4ed8',
+        success: isDark ? '#4ade80' : '#15803d',
+        warning: isDark ? '#fbbf24' : '#d97706',
+        error: isDark ? '#f87171' : '#dc2626',
+        acrylicFill: isDark ? 'rgba(59, 130, 246, 0.08)' : 'rgba(219, 234, 254, 0.25)',
+        acrylicStroke: isDark ? '#38bdf8' : '#1e40af',
+        lidFill: isDark ? '#1d4ed8' : '#1e3a8a',
+        partitionFill: isDark ? '#334155' : '#e2e8f0',
+        waterBlue: isDark ? '#38bdf8' : '#0284c7',
+        clothFill: isDark ? '#d6c4a3' : '#f5ead6',
+        clothStroke: isDark ? '#9c835c' : '#a18862'
+      };
+    }
+
+    const simCanvas = document.getElementById('sim-canvas');
+    const simCtx = simCanvas.getContext('2d');
+    const chartCanvas = document.getElementById('chart-canvas');
+    const chartCtx = chartCanvas.getContext('2d');
+
+    function resizeCanvas(canvas, ctx) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const rw = Math.max(1, Math.round(rect.width * dpr));
+      const rh = Math.max(1, Math.round(rect.height * dpr));
+      if (canvas.width !== rw || canvas.height !== rh) {
+        canvas.width = rw;
+        canvas.height = rh;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: rect.width, h: rect.height };
+    }
+
+    function drawHerbalBall(ctx, cx, bottomY, scale, moldLevel, tc, isWarm) {
+      ctx.save();
+      const r = 42 * scale;
+      const cy = bottomY - r + 2;
+
+      if (isWarm) {
+        const grd = ctx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 1.45);
+        grd.addColorStop(0, 'rgba(249, 115, 22, 0.25)');
+        grd.addColorStop(1, 'rgba(249, 115, 22, 0)');
+        ctx.fillStyle = grd;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 1.45, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = tc.clothFill;
+      ctx.strokeStyle = tc.clothStroke;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(cx - 13 * scale, cy - r - 32 * scale, 26 * scale, 38 * scale, 8 * scale);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 6; i++) {
+        const ry = cy - r - 24 * scale + i * 4.8 * scale;
+        ctx.beginPath();
+        ctx.moveTo(cx - 13.5 * scale, ry);
+        ctx.lineTo(cx + 13.5 * scale, ry);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = tc.clothFill;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, r * 1.08, r * 0.96, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = tc.isLight ? 'rgba(130, 100, 60, 0.32)' : 'rgba(80, 60, 30, 0.45)';
+      ctx.lineWidth = 1.1;
+      for (let k = -2; k <= 2; k++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + k * 4.5 * scale, cy - r * 0.92);
+        ctx.quadraticCurveTo(cx + k * 20 * scale, cy, cx + k * 11 * scale, cy + r * 0.9);
+        ctx.stroke();
+      }
+
+      if (moldLevel > 0.02) {
+        [
+          { dx: -15, dy: 22, s: 8 },
+          { dx: 10, dy: 26, s: 9 },
+          { dx: -2, dy: 30, s: 7 },
+          { dx: 20, dy: 13, s: 6 },
+          { dx: -21, dy: 7, s: 5.5 },
+          { dx: 5, dy: 2, s: 6.5 }
+        ].forEach((sp, idx) => {
+          const prog = Math.max(0, Math.min(1, moldLevel * 1.5 - idx * 0.14));
+          if (prog > 0) {
+            ctx.fillStyle = `rgba(34, 95, 58, ${0.48 + prog * 0.45})`;
+            ctx.beginPath();
+            ctx.arc(cx + sp.dx * scale, cy + sp.dy * scale, sp.s * scale * prog, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = `rgba(220, 252, 231, ${0.6 * prog})`;
+            ctx.beginPath();
+            ctx.arc(cx + (sp.dx - 1) * scale, cy + (sp.dy - 1) * scale, sp.s * scale * prog * 0.45, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+      }
+      ctx.restore();
+    }
+
+    function drawSpinningFan(ctx, cx, cy, r, angle, isOn, tc) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      // Fan housing
+      ctx.fillStyle = tc.isLight ? '#1e293b' : '#0f172a';
+      ctx.strokeStyle = isOn ? tc.primary : tc.border;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-r - 3, -r - 3, (r + 3) * 2, (r + 3) * 2, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Rotating 4 blades
+      ctx.rotate(angle);
+      ctx.fillStyle = isOn ? '#38bdf8' : '#64748b';
+      for (let i = 0; i < 4; i++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.beginPath();
+        ctx.ellipse(r * 0.46, 0, r * 0.46, r * 0.22, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Hub
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.arc(0, 0, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSim(m) {
+      const { w, h } = resizeCanvas(simCanvas, simCtx);
+      const ctx = simCtx;
+      const tc = getThemeColors();
+      ctx.clearRect(0, 0, w, h);
+
+      const tableY = h - 34;
+      ctx.fillStyle = tc.isLight ? 'rgba(180, 140, 100, 0.13)' : 'rgba(255, 255, 255, 0.04)';
+      ctx.fillRect(0, tableY, w, h - tableY);
+      ctx.strokeStyle = tc.border;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, tableY);
+      ctx.lineTo(w, tableY);
+      ctx.stroke();
+
+      if (state.mode === 'open') {
+        const cx = w * 0.5;
+        const plateY = tableY - 10;
+        ctx.fillStyle = tc.isLight ? '#cbd5e1' : '#334155';
+        ctx.beginPath();
+        ctx.ellipse(cx, plateY, 68, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        drawHerbalBall(ctx, cx, plateY - 3, 1.2, m.moldLevel, tc, m.temp > 38);
+        particles.forEach((p, idx) => {
+          if (p.type === 'aroma') {
+            const px = cx + Math.sin(state.animTick * 0.03 + p.phase) * 70 + ((state.animTick * 0.8 + idx * 19) % 150) - 45;
+            const py = plateY - 60 - ((state.animTick * 1.0 + idx * 27) % 180);
+            ctx.fillStyle = 'rgba(234, 179, 8, 0.5)';
+            ctx.beginPath();
+            ctx.arc(px, py, 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+        ctx.fillStyle = tc.muted;
+        ctx.font = '13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('ชุดควบคุมผึ่งลมปกติ: อากาศชื้นภาคตะวันออก ~72% RH • ไม่มีระบบควบคุม • กลิ่นระเหยออกตลอดเวลา', cx, 72);
+        return;
+      }
+
+      // Box Geometry (leave top room for MCU + OLED module on lid!)
+      const boxW = Math.min(w - 130, 455);
+      const boxH = 248;
+      const boxX = (w - boxW) / 2 - 14;
+      const boxY = tableY - boxH;
+      const partX = boxX + boxW * 0.44;
+      const isSmart = state.mode === 'smart';
+
+      // Translucent acrylic fill
+      ctx.fillStyle = tc.acrylicFill;
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxW, boxH, 12);
+      ctx.fill();
+
+      // Fogging if RH > 84%
+      if (m.rh > 84) {
+        const fogAlpha = Math.min(0.28, ((m.rh - 84) / 14) * 0.28);
+        ctx.fillStyle = tc.isLight ? `rgba(148, 163, 184, ${fogAlpha})` : `rgba(226, 232, 240, ${fogAlpha})`;
+        ctx.beginPath();
+        ctx.roundRect(boxX + 4, boxY + 15, boxW - 8, boxH - 18, 10);
+        ctx.fill();
+      }
+
+      // --- Left Chamber: Lower Desiccant Drawer ---
+      const drawerH = 54;
+      const drawerY = boxY + boxH - drawerH - 6;
+      const drawerW = (partX - boxX) - 14;
+      const drawerX = boxX + 7;
+
+      ctx.fillStyle = tc.isLight ? 'rgba(13, 148, 136, 0.16)' : 'rgba(45, 212, 191, 0.18)';
+      ctx.strokeStyle = isSmart ? '#0d9488' : tc.border;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(drawerX, drawerY, drawerW, drawerH, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = (!isSmart && m.saturation > 75) ? 'rgba(56, 189, 248, 0.5)' : (tc.isLight ? '#78716c' : '#57534e');
+      ctx.beginPath();
+      ctx.roundRect(drawerX + 10, drawerY + 12, drawerW - 44, drawerH - 18, 6);
+      ctx.fill();
+
+      ctx.fillStyle = '#0d9488';
+      for (let i = 0; i < 7; i++) {
+        ctx.beginPath();
+        ctx.arc(drawerX + 16 + i * ((drawerW - 32) / 6), drawerY + 6, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (isSmart) {
+        const sat = m.saturation / 100;
+        const beadColor = `rgb(${Math.round(249 - sat * 210)}, ${Math.round(115 + sat * 10)}, ${Math.round(22 + sat * 35)})`;
+        const winX = drawerX + drawerW - 29;
+        const winY = drawerY + 12;
+        ctx.fillStyle = tc.card;
+        ctx.strokeStyle = tc.border;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(winX, winY, 22, 28, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = beadColor;
+        [[6, 7], [16, 7], [11, 14], [6, 21], [16, 21]].forEach(([bx, by]) => {
+          ctx.beginPath();
+          ctx.arc(winX + bx, winY + by, 3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // --- Watertight Drip Tray (Smart) vs Leaking Shelf (V.1) ---
+      const shelfY = drawerY - 9;
+      if (isSmart) {
+        ctx.fillStyle = tc.partitionFill;
+        ctx.strokeStyle = tc.acrylicStroke;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(drawerX, shelfY - 10);
+        ctx.lineTo(drawerX, shelfY + 3);
+        ctx.lineTo(drawerX + drawerW, shelfY + 3);
+        ctx.lineTo(drawerX + drawerW, shelfY - 10);
+        ctx.stroke();
+        ctx.fillRect(drawerX + 1, shelfY - 1, drawerW - 2, 4);
+        if (m.dripMl > 0.1) {
+          const wh = Math.min(9, (m.dripMl / 6) * 9);
+          ctx.fillStyle = tc.waterBlue;
+          ctx.globalAlpha = 0.78;
+          ctx.fillRect(drawerX + 2, shelfY - wh, drawerW - 4, wh);
+          ctx.globalAlpha = 1;
+        }
+      } else {
+        ctx.strokeStyle = tc.error;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.moveTo(drawerX, shelfY);
+        ctx.lineTo(drawerX + drawerW, shelfY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // --- 2 Glass Bottles ---
+      const bottleW = Math.min(42, (drawerW - 26) / 2);
+      const bottleH = 104;
+      const b1X = drawerX + (drawerW / 2) - bottleW - 6;
+      const b2X = drawerX + (drawerW / 2) + 6;
+      const bBottom = shelfY - 3;
+
+      [b1X, b2X].forEach((bx) => {
+        const isFrozen = m.bottleTemp < 0;
+        const fillH = bottleH * 0.68;
+        ctx.fillStyle = isSmart
+          ? (isFrozen ? 'rgba(56, 189, 248, 0.56)' : 'rgba(14, 165, 233, 0.34)')
+          : 'rgba(148, 163, 184, 0.25)';
+        ctx.beginPath();
+        ctx.roundRect(bx + 2, bBottom - fillH, bottleW - 4, fillH - 1, 5);
+        ctx.fill();
+
+        if (isSmart && isFrozen) {
+          ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(bx + 8, bBottom - fillH + 14);
+          ctx.lineTo(bx + bottleW - 8, bBottom - fillH + 26);
+          ctx.moveTo(bx + 9, bBottom - fillH + 36);
+          ctx.lineTo(bx + bottleW - 10, bBottom - fillH + 46);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = tc.isLight ? '#475569' : '#cbd5e1';
+        ctx.lineWidth = 1.6;
+        const neckW = bottleW * 0.42;
+        const neckX = bx + (bottleW - neckW) / 2;
+        ctx.beginPath();
+        ctx.moveTo(neckX, bBottom - bottleH);
+        ctx.lineTo(neckX, bBottom - bottleH + 16);
+        ctx.lineTo(bx, bBottom - bottleH + 32);
+        ctx.lineTo(bx, bBottom);
+        ctx.lineTo(bx + bottleW, bBottom);
+        ctx.lineTo(bx + bottleW, bBottom - bottleH + 32);
+        ctx.lineTo(neckX + neckW, bBottom - bottleH + 16);
+        ctx.lineTo(neckX + neckW, bBottom - bottleH);
+        ctx.stroke();
+
+        if (isSmart) {
+          ctx.fillStyle = tc.lidFill;
+          ctx.beginPath();
+          ctx.roundRect(neckX - 3, bBottom - bottleH - 8, neckW + 6, 9, 3);
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = tc.error;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(neckX - 3, bBottom - bottleH);
+          ctx.lineTo(neckX + neckW + 3, bBottom - bottleH);
+          ctx.stroke();
+        }
+      });
+
+      // --- Central Partition ---
+      const gapTop = isSmart ? 34 : 18;
+      ctx.fillStyle = tc.partitionFill;
+      ctx.strokeStyle = tc.border;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(partX - 4, boxY + 15 + gapTop, 8, boxH - 20 - gapTop, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // --- Right Chamber: Mesh Rack (Smart) vs Solid Plate (V.1) ---
+      const rightCenterX = partX + (boxX + boxW - partX) / 2;
+      const rightSpanW = (boxX + boxW - partX) - 34;
+      const rackY = boxY + boxH - 34;
+
+      if (isSmart) {
+        ctx.strokeStyle = tc.acrylicStroke;
+        ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        ctx.moveTo(rightCenterX - rightSpanW / 2, rackY);
+        ctx.lineTo(rightCenterX + rightSpanW / 2, rackY);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(rightCenterX - rightSpanW / 2 + 10, rackY);
+        ctx.lineTo(rightCenterX - rightSpanW / 2 + 10, boxY + boxH - 4);
+        ctx.moveTo(rightCenterX + rightSpanW / 2 - 10, rackY);
+        ctx.lineTo(rightCenterX + rightSpanW / 2 - 10, boxY + boxH - 4);
+        ctx.stroke();
+        ctx.fillStyle = tc.acrylicStroke;
+        for (let i = -3; i <= 3; i++) {
+          ctx.beginPath();
+          ctx.arc(rightCenterX + i * 17, rackY, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        drawHerbalBall(ctx, rightCenterX - 6, rackY - 3, 1.02, m.moldLevel, tc, m.temp > 38);
+      } else {
+        const plateY = boxY + boxH - 12;
+        ctx.fillStyle = tc.isLight ? '#cbd5e1' : '#475569';
+        ctx.beginPath();
+        ctx.ellipse(rightCenterX, plateY, 60, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(220, 38, 38, 0.3)';
+        ctx.beginPath();
+        ctx.ellipse(rightCenterX, plateY - 4, 36, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        drawHerbalBall(ctx, rightCenterX, plateY - 5, 1.02, m.moldLevel, tc, m.temp > 38);
+      }
+
+      // --- Outer Acrylic Box & Top Lid ---
+      ctx.strokeStyle = tc.acrylicStroke;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY + 13, boxW, boxH - 13, 11);
+      ctx.stroke();
+
+      ctx.fillStyle = tc.lidFill;
+      ctx.beginPath();
+      ctx.roundRect(boxX - 5, boxY, boxW + 10, 15, 5);
+      ctx.fill();
+
+      // --- SMART HARDWARE ON LID & RIGHT WALL ---
+      if (isSmart) {
+        // 1) DHT11 Sensor (signature blue module) inside top-right chamber
+        const dhtX = boxX + boxW - 58;
+        const dhtY = boxY + 20;
+        ctx.fillStyle = '#0ea5e9';
+        ctx.strokeStyle = '#0369a1';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(dhtX, dhtY, 22, 26, 3);
+        ctx.fill();
+        ctx.stroke();
+        // Sensor grid lines
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.lineWidth = 1;
+        for (let g = 0; g < 3; g++) {
+          ctx.beginPath();
+          ctx.moveTo(dhtX + 4, dhtY + 6 + g * 5);
+          ctx.lineTo(dhtX + 18, dhtY + 6 + g * 5);
+          ctx.stroke();
+        }
+        ctx.fillStyle = tc.primary;
+        ctx.font = 'bold 10px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('DHT11', dhtX + 11, dhtY + 37);
+
+        // 2) MCU Control Module + OLED Screen + Status LED mounted on Lid!
+        const mcuW = 166;
+        const mcuH = 48;
+        const mcuX = partX - 38;
+        const mcuY = boxY - mcuH - 1;
+
+        // Wire from DHT11 to MCU
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(dhtX + 11, dhtY);
+        ctx.lineTo(dhtX + 11, boxY - 8);
+        ctx.lineTo(mcuX + mcuW, boxY - 8);
+        ctx.stroke();
+
+        // MCU Enclosure (IPST-WiFi Built-in OLED + LED)
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(mcuX, mcuY, mcuW, mcuH, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#93c5fd';
+        ctx.font = 'bold 9px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('IPST-WiFi', mcuX + mcuW / 2, mcuY - 4);
+
+        // Mini OLED Screen inside MCU box
+        ctx.fillStyle = '#020617';
+        ctx.strokeStyle = '#1e3a8a';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(mcuX + 8, mcuY + 7, 114, 34, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 10.5px monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`RH:${m.rh.toFixed(0)}% T:${m.temp.toFixed(0)}C`, mcuX + 13, mcuY + 21);
+        ctx.fillStyle = m.fanOn ? '#fca5a5' : '#86efac';
+        ctx.fillText(`FAN:${m.fanOn ? 'ON ' : 'OFF'} SRV:${m.servoOpen ? '90' : '0 '}`, mcuX + 13, mcuY + 35);
+
+        // Glowing 3-Color Status LED
+        const ledColor = m.led === 'red' ? '#ef4444' : m.led === 'amber' ? '#f59e0b' : '#22c55e';
+        const ledX = mcuX + 144;
+        const ledY = mcuY + 20;
+        const glow = ctx.createRadialGradient(ledX, ledY, 2, ledX, ledY, 15);
+        glow.addColorStop(0, ledColor);
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(ledX, ledY, 15, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = ledColor;
+        ctx.beginPath();
+        ctx.arc(ledX, ledY, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '9px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('LED', ledX, mcuY + 38);
+
+        // Pulsing Buzzer (IO25) Soundwave Ring when triggered!
+        if (state.buzzerFlash > 0) {
+          const bzrX = mcuX + 10;
+          const bzrY = mcuY + 4;
+          const pulse = (state.animTick % 24) / 24;
+          ctx.strokeStyle = `rgba(74, 222, 128, ${0.9 - pulse * 0.8})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(bzrX, bzrY, 6 + pulse * 18, Math.PI * 0.9, Math.PI * 1.9);
+          ctx.stroke();
+        }
+
+        // 3) 5V Exhaust Fan + Servo Louver on Right Wall!
+        const fanCX = boxX + boxW + 14;
+        const fanCY = boxY + 95;
+        drawSpinningFan(ctx, fanCX, fanCY, 22, state.fanAngle, m.fanOn, tc);
+
+        // Servo louver flap
+        ctx.save();
+        ctx.translate(boxX + boxW + 38, fanCY - 22);
+        ctx.rotate(m.servoOpen ? -1.15 : 0);
+        ctx.fillStyle = m.servoOpen ? tc.warning : tc.lidFill;
+        ctx.fillRect(-3, 0, 6, 44);
+        ctx.restore();
+
+        ctx.fillStyle = m.fanOn ? tc.error : tc.success;
+        ctx.font = 'bold 11.5px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(m.fanOn ? 'พัดลม 5V: หมุน' : 'พัดลม 5V: พัก', boxX + boxW + 6, fanCY + 38);
+        ctx.fillStyle = tc.muted;
+        ctx.font = '11px sans-serif';
+        ctx.fillText(m.servoOpen ? 'บานเกล็ด: เปิด 90°' : 'บานเกล็ด: ปิด 0°', boxX + boxW + 6, fanCY + 53);
+      }
+
+      // --- Natural Convection Curve Arrow ---
+      if (isSmart && !m.fanOn && m.tHr < 10) {
+        ctx.save();
+        ctx.strokeStyle = tc.waterBlue;
+        ctx.globalAlpha = 0.62;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.lineDashOffset = -state.animTick * 0.7;
+        ctx.beginPath();
+        ctx.moveTo(rightCenterX - 18, boxY + 68);
+        ctx.quadraticCurveTo(partX, boxY + 24, (b1X + b2X) / 2 + bottleW / 2, boxY + 56);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // --- Particles ---
+      particles.forEach((p, idx) => {
+        if (p.type === 'vapor') {
+          if (isSmart && m.fanOn) {
+            // Forced fast horizontal steam exhaust sucked out by 5V fan!
+            const prog = ((state.animTick * 0.025 * state.speed + p.phase) % 1);
+            const px = rightCenterX + prog * ((boxX + boxW + 68) - rightCenterX);
+            const py = (rackY - 48) - (prog < 0.5 ? prog * 90 : 45) + Math.sin(idx * 2 + state.animTick * 0.1) * 7;
+            ctx.fillStyle = `rgba(251, 146, 60, ${0.75 * (1 - prog * 0.65)})`;
+            ctx.beginPath();
+            ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (isSmart && !m.fanOn && m.rh > 50) {
+            const prog = ((state.animTick * 0.01 * state.speed + p.phase) % 1);
+            const startX = rightCenterX - 6;
+            const endX = (b1X + b2X + bottleW) / 2;
+            const px = startX + (endX - startX) * prog;
+            const py = boxY + 70 - Math.sin(prog * Math.PI) * 42 + (idx % 3) * 5;
+            ctx.fillStyle = `rgba(56, 189, 248, ${0.58 * (1 - prog * 0.55)})`;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (!isSmart || state.mcuMode === 'off') {
+            const px = boxX + 24 + ((p.x * (boxW - 48) + Math.sin(state.animTick * 0.03 + idx) * 20 + (boxW - 48)) % (boxW - 48));
+            const py = boxY + 34 + ((p.y * 120 - state.animTick * 0.35 + 120) % 120);
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.36)';
+            ctx.beginPath();
+            ctx.arc(px, py, 3.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (p.type === 'drop') {
+          if (isSmart && !m.fanOn && m.bottleTemp < 16) {
+            const prog = ((state.animTick * 0.018 * state.speed + p.phase) % 1);
+            const targetB = idx % 2 === 0 ? b1X : b2X;
+            const px = targetB + (idx % 4 < 2 ? 2 : bottleW - 2);
+            const py = (bBottom - bottleH + 32) + prog * (bottleH - 34);
+            ctx.fillStyle = tc.waterBlue;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.7, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (!isSmart) {
+            const prog = ((state.animTick * 0.018 * state.speed + p.phase) % 1);
+            const targetB = idx % 2 === 0 ? b1X + bottleW / 2 : b2X + bottleW / 2;
+            const py = shelfY - 8 + prog * 36;
+            ctx.fillStyle = tc.error;
+            ctx.beginPath();
+            ctx.arc(targetB, py, 2.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (p.type === 'aroma' && isSmart && !m.fanOn) {
+          const px = rightCenterX - 6 + Math.sin(state.animTick * 0.025 + p.phase) * 52;
+          const py = rackY - 46 + Math.cos(state.animTick * 0.02 + idx) * 34;
+          ctx.fillStyle = 'rgba(234, 179, 8, 0.48)';
+          ctx.beginPath();
+          ctx.arc(px, py, 2.7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // Bottom Labels
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      const leftCenterX = drawerX + drawerW / 2;
+      ctx.fillStyle = isSmart ? tc.muted : tc.error;
+      ctx.fillText(isSmart ? 'ขวดน้ำเกลือปิดฝา + ลิ้นชักชีวภาพ' : 'น้ำหยดใส่ซองจนเปียก!', leftCenterX, boxY + boxH + 18);
+      ctx.fillText(isSmart ? 'ตะแกรงโปร่ง 360°' : 'จานทึบอับชื้น!', rightCenterX, boxY + boxH + 18);
+    }
+
+    function drawChart(curM) {
+      const { w, h } = resizeCanvas(chartCanvas, chartCtx);
+      const ctx = chartCtx;
+      const tc = getThemeColors();
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 34, padR = 10, padT = 8, padB = 19;
+      const cw = w - padL - padR;
+      const ch = h - padT - padB;
+      const yForRH = (rh) => padT + ch * (1 - (Math.max(30, Math.min(100, rh)) - 30) / 70);
+
+      // Safe zone (< 60%)
+      const y60 = yForRH(60);
+      ctx.fillStyle = tc.isLight ? 'rgba(21, 128, 61, 0.08)' : 'rgba(74, 222, 128, 0.10)';
+      ctx.fillRect(padL, y60, cw, padT + ch - y60);
+
+      // 60% green safe line
+      ctx.strokeStyle = tc.success;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padL, y60);
+      ctx.lineTo(padL + cw, y60);
+      ctx.stroke();
+
+      // Fan threshold blue dashed line (only in Smart mode)
+      if (state.mode === 'smart') {
+        const yTh = yForRH(state.thresholdRH);
+        ctx.strokeStyle = tc.primary;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(padL, yTh);
+        ctx.lineTo(padL + cw, yTh);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Axes
+      ctx.strokeStyle = tc.border;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + ch);
+      ctx.lineTo(padL + cw, padT + ch);
+      ctx.stroke();
+
+      ctx.fillStyle = tc.muted;
+      ctx.font = '10.5px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('100', padL - 5, padT + 4);
+      ctx.fillStyle = tc.success;
+      ctx.fillText('60%', padL - 5, y60 + 3);
+      ctx.fillStyle = tc.muted;
+      ctx.fillText('30', padL - 5, padT + ch + 2);
+
+      ctx.textAlign = 'center';
+      ctx.fillText('0 น.', padL + 10, h - 4);
+      ctx.fillText('1 ชม.', padL + cw * 0.25, h - 4);
+      ctx.fillText('24 ชม.', padL + cw * 0.55, h - 4);
+      ctx.fillText('14 วัน', padL + cw - 14, h - 4);
+
+      const steps = 90;
+      const pts = [];
+      for (let i = 0; i <= steps; i++) {
+        const si = (i / steps) * 1000;
+        pts.push({ x: padL + (si / 1000) * cw, y: yForRH(computeMetrics(si).rh), si });
+      }
+
+      ctx.strokeStyle = tc.border;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+      ctx.stroke();
+
+      const lineColor = curM.rh <= 60 ? tc.success : curM.rh <= state.thresholdRH ? tc.warning : tc.error;
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      let started = false;
+      for (const pt of pts) {
+        if (pt.si <= state.s) {
+          if (!started) { ctx.moveTo(pt.x, pt.y); started = true; }
+          else ctx.lineTo(pt.x, pt.y);
+        }
+      }
+      const curX = padL + (state.s / 1000) * cw;
+      const curY = yForRH(curM.rh);
+      if (!started) ctx.moveTo(curX, curY);
+      else ctx.lineTo(curX, curY);
+      ctx.stroke();
+
+      ctx.fillStyle = lineColor;
+      ctx.beginPath();
+      ctx.arc(curX, curY, 4.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function updateUI(m) {
+      document.getElementById('phase-badge').textContent = m.phaseText;
+      document.getElementById('val-rh').textContent = `${m.rh.toFixed(1)}% RH`;
+      document.getElementById('val-temp').textContent = `${m.temp.toFixed(1)}°C`;
+      document.getElementById('bottle-temp').textContent = state.mode === 'open'
+        ? 'อุณหภูมิห้อง'
+        : `ขวด ${m.bottleTemp > 0 ? '+' : ''}${m.bottleTemp.toFixed(0)}°C`;
+      document.getElementById('val-mc').textContent = `${m.mc.toFixed(1)}% MC`;
+      document.getElementById('val-aroma').textContent = `กลิ่น ${Math.round(m.aroma)}%`;
+      document.getElementById('val-drip').textContent = `ถาดน้ำ: ${m.dripMl.toFixed(1)} มล.`;
+      document.getElementById('val-power').textContent = state.mode === 'smart'
+        ? `${m.powerMah.toFixed(0)} mAh (${(m.powerMah * 5 / 1000).toFixed(2)} Wh)`
+        : '0 mAh';
+      document.getElementById('science-note').textContent = m.note;
+      document.getElementById('time-readout').textContent = formatTime(m.tMin);
+      document.getElementById('reuse-badge').textContent = `♻️ ใช้ซ้ำ: รอบที่ ${state.reuseCount}`;
+      document.getElementById('threshold-readout').textContent = `${state.thresholdRH}%`;
+      document.querySelectorAll('.th-val').forEach((el) => el.textContent = state.thresholdRH);
+
+      // Highlight live MCU logic line
+      const r1 = document.getElementById('rule-1');
+      const r2 = document.getElementById('rule-2');
+      const r3 = document.getElementById('rule-3');
+      r1.className = 'mcu-line'; r2.className = 'mcu-line'; r3.className = 'mcu-line';
+      if (state.mode === 'smart') {
+        if (m.activeRule === 1) r1.className = 'mcu-line active-red';
+        else if (m.activeRule === 2) r2.className = 'mcu-line active-amber';
+        else r3.className = 'mcu-line active-green';
+        document.getElementById('mcu-state-chip').textContent = `FAN: ${m.fanOn ? 'ON' : 'OFF'} • SERVO: ${m.servoOpen ? '90°' : '0°'}`;
+      } else {
+        document.getElementById('mcu-state-chip').textContent = 'MCU: ไม่ได้ติดตั้ง';
+      }
+
+      const rhStatus = document.getElementById('rh-status');
+      if (m.rh <= 60) {
+        rhStatus.textContent = 'ปลอดภัย ✓';
+        rhStatus.style.color = 'var(--success)';
+        rhStatus.style.background = 'var(--success-bg)';
+      } else if (m.rh <= state.thresholdRH) {
+        rhStatus.textContent = 'Cold Trap';
+        rhStatus.style.color = 'var(--warning)';
+        rhStatus.style.background = 'var(--warning-bg)';
+      } else {
+        rhStatus.textContent = m.fanOn ? 'พัดลมทำงาน' : 'เสี่ยงรา ✕';
+        rhStatus.style.color = 'var(--error)';
+        rhStatus.style.background = 'var(--error-bg)';
+      }
+
+      const moldEl = document.getElementById('val-mold');
+      if (m.moldLevel <= 0.02) {
+        moldEl.textContent = 'ปลอดเชื้อรา ✓';
+        moldEl.style.color = 'var(--success)';
+      } else if (m.moldLevel < 0.4) {
+        moldEl.textContent = 'เริ่มพบจุดรา!';
+        moldEl.style.color = 'var(--warning)';
+      } else {
+        moldEl.textContent = 'ราขึ้นชัดเจน ✕';
+        moldEl.style.color = 'var(--error)';
+      }
+
+      const isSmart = state.mode === 'smart';
+      document.getElementById('threshold-box').style.opacity = isSmart ? '1' : '0.45';
+      document.getElementById('threshold-slider').disabled = !isSmart;
+      document.getElementById('mcu-override-wrap').style.opacity = isSmart ? '1' : '0.45';
+      document.getElementById('mcu-mode').disabled = !isSmart;
+      document.getElementById('formula-select').disabled = (state.mode === 'open');
+      document.getElementById('btn-recharge').disabled = !isSmart;
+      document.getElementById('btn-sw1').disabled = !isSmart;
+      document.getElementById('btn-sound').disabled = !isSmart;
+
+      // Trigger Buzzer (IO25) beep once when entering SAFE <= 60% zone (matching main.py!)
+      if (isSmart && m.activeRule === 3 && !state.sw1Pressed) {
+        if (!state.safeBeeped) {
+          state.safeBeeped = true;
+          state.buzzerFlash = 110;
+          playBuzzerBeep(2200, 0.16);
+        }
+      } else {
+        state.safeBeeped = false;
+      }
+
+      const toast = document.getElementById('recharge-toast');
+      if (state.rechargeFlash > 0) {
+        toast.classList.add('show');
+        state.rechargeFlash--;
+      } else {
+        toast.classList.remove('show');
+      }
+
+      const bzrToast = document.getElementById('buzzer-toast');
+      if (state.buzzerFlash > 0) {
+        bzrToast.classList.add('show');
+        state.buzzerFlash--;
+      } else {
+        bzrToast.classList.remove('show');
+      }
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      state.rechargeBoost = 0;
+      ['smart', 'v1', 'open'].forEach((id) => {
+        document.getElementById(`btn-${id}`).classList.toggle('active', id === mode);
+      });
+      renderOnce();
+    }
+
+    document.getElementById('btn-smart').addEventListener('click', () => setMode('smart'));
+    document.getElementById('btn-v1').addEventListener('click', () => setMode('v1'));
+    document.getElementById('btn-open').addEventListener('click', () => setMode('open'));
+
+    document.getElementById('formula-select').addEventListener('change', (e) => {
+      state.formula = e.target.value;
+      renderOnce();
+    });
+
+    document.getElementById('mcu-mode').addEventListener('change', (e) => {
+      state.mcuMode = e.target.value;
+      renderOnce();
+    });
+
+    document.getElementById('threshold-slider').addEventListener('input', (e) => {
+      state.thresholdRH = Number(e.target.value);
+      renderOnce();
+    });
+
+    const slider = document.getElementById('time-slider');
+    slider.addEventListener('input', (e) => {
+      state.s = Number(e.target.value);
+      renderOnce();
+    });
+
+    const playBtn = document.getElementById('btn-play');
+    playBtn.addEventListener('click', () => {
+      state.playing = !state.playing;
+      playBtn.textContent = state.playing ? '⏸ หยุด' : '▶ เล่น';
+    });
+
+    const speedBtn = document.getElementById('btn-speed');
+    speedBtn.addEventListener('click', () => {
+      state.speed = state.speed === 1 ? 2 : state.speed === 2 ? 4 : 1;
+      speedBtn.textContent = `⏩ ${state.speed}x`;
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      state.s = 0;
+      state.rechargeBoost = 0;
+      state.safeBeeped = false;
+      state.buzzerFlash = 0;
+      state.sw1Pressed = false;
+      document.getElementById('btn-sw1').classList.remove('sw1-on');
+      document.getElementById('btn-sw1').textContent = '🔘 ทดสอบ SW1 (IO0)';
+      slider.value = 0;
+      state.playing = true;
+      playBtn.textContent = '⏸ หยุด';
+      renderOnce();
+    });
+
+    const sw1Btn = document.getElementById('btn-sw1');
+    sw1Btn.addEventListener('click', () => {
+      if (state.mode !== 'smart') return;
+      state.sw1Pressed = !state.sw1Pressed;
+      sw1Btn.classList.toggle('sw1-on', state.sw1Pressed);
+      sw1Btn.textContent = state.sw1Pressed ? '🔴 ปล่อยปุ่ม SW1 (IO0)' : '🔘 ทดสอบ SW1 (IO0)';
+      if (state.sw1Pressed) playBuzzerBeep(1600, 0.08);
+      renderOnce();
+    });
+
+    const soundBtn = document.getElementById('btn-sound');
+    soundBtn.addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      soundBtn.textContent = state.soundEnabled ? '🔔 เสียง BZR: เปิด' : '🔕 เสียง BZR: ปิด';
+      if (state.soundEnabled) playBuzzerBeep(2000, 0.08);
+    });
+
+    document.getElementById('btn-recharge').addEventListener('click', () => {
+      if (state.mode !== 'smart') return;
+      state.reuseCount += 1;
+      state.rechargeBoost = 80;
+      state.rechargeFlash = 95;
+      renderOnce();
+    });
+
+    // Lightbox Gallery Logic
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+    const lbCap = document.getElementById('lightbox-cap');
+    document.querySelectorAll('.gallery-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        lbImg.src = item.dataset.src;
+        lbCap.textContent = item.dataset.cap;
+        lb.classList.add('open');
+      });
+    });
+    lb.addEventListener('click', () => lb.classList.remove('open'));
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('open'); });
+
+    const themeBtn = document.getElementById('btn-theme');
+    themeBtn.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      themeBtn.textContent = next === 'dark' ? '☀️ โหมดสว่าง' : '🌙 โหมดมืด';
+      renderOnce();
+    });
+
+    function renderOnce() {
+      const m = computeMetrics(state.s);
+      updateUI(m);
+      drawSim(m);
+      drawChart(m);
+      return m;
+    }
+
+    function loop() {
+      state.animTick += 1;
+      if (state.playing) {
+        state.s = state.s >= 1000 ? 0 : state.s + 0.85 * state.speed;
+        slider.value = Math.round(state.s);
+      }
+      const m = renderOnce();
+      if (m.fanOn) state.fanAngle += 0.32 * state.speed;
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('resize', renderOnce);
+    renderOnce();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
